@@ -3,5 +3,10 @@ backend/node_modules
 frontend/node_modules
 .env
 backend/.env
+frontend/.env
 .vite
-frontend/dist 
+frontend/dist
+.vercel
+backend/.vercel
+frontend/.vercel
+pinterest-uploads/

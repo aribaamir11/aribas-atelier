@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+import BrandLogo from "../components/BrandLogo";
 import { loginUser } from "../api/auth";
 
 function Login() {
@@ -8,23 +10,19 @@ function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [msg, setMsg] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setEmailError("");
     setPasswordError("");
     setMsg("");
 
     let valid = true;
-
     const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
 
-    // ✅ EMAIL VALIDATION
     if (!email.trim()) {
       setEmailError("Email is required");
       valid = false;
@@ -33,7 +31,6 @@ function Login() {
       valid = false;
     }
 
-    // ✅ PASSWORD VALIDATION
     if (!password.trim()) {
       setPasswordError("Password is required");
       valid = false;
@@ -47,24 +44,18 @@ function Login() {
     try {
       const res = await loginUser({ email, password });
 
-      // 🔐 SAFE CHECK (important fix)
       if (!res?.data?.token) {
         setMsg("Invalid response from server");
         return;
       }
 
-      // ✅ SAVE TOKEN
       localStorage.setItem("token", res.data.token);
-
-      // ✅ SAVE USER INFO
       localStorage.setItem("user", JSON.stringify(res.data.user));
-
-      setMsg("Login successful!");
+      setMsg("Signed in successfully.");
 
       setTimeout(() => {
         navigate("/");
-      }, 1000);
-
+      }, 800);
     } catch (err) {
       setMsg(err.response?.data?.message || "Login failed");
     }
@@ -74,50 +65,52 @@ function Login() {
     <>
       <Navbar />
 
-      <form
-        id="loginForm"
-        onSubmit={handleSubmit}
-        className="container mt-5"
-        style={{ maxWidth: "400px" }}
-      >
-        <h2 className="mb-3 text-center">Login</h2>
+      <div className="container px-3">
+        <form id="loginForm" onSubmit={handleSubmit}>
+          <div className="text-center mb-3">
+            <BrandLogo compact />
+          </div>
+          <h2 className="mb-2 text-center">Sign In</h2>
+          <p className="text-center text-muted-atelier small mb-4">
+            Welcome back to Ariba&apos;s Atelier
+          </p>
 
-        <p className="text-center fw-semibold mb-3">{msg}</p>
+          {msg && <p className="text-center fw-semibold small mb-3 text-plum">{msg}</p>}
 
-        {/* EMAIL */}
-        <label>Email</label>
-        <input
-          type="email"
-          placeholder="Enter email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="form-control mb-1"
-        />
-        <p className="text-danger small">{emailError}</p>
+          <label className="small fw-semibold mb-1">Email</label>
+          <input
+            type="email"
+            placeholder="Enter email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="form-control atelier-input mb-1"
+          />
+          <p className="text-danger small">{emailError}</p>
 
-        {/* PASSWORD */}
-        <label>Password</label>
-        <input
-          type="password"
-          placeholder="Enter password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="form-control mb-1"
-        />
-        <p className="text-danger small">{passwordError}</p>
+          <label className="small fw-semibold mb-1">Password</label>
+          <input
+            type="password"
+            placeholder="Enter password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="form-control atelier-input mb-1"
+          />
+          <p className="text-danger small">{passwordError}</p>
 
-        {/* SUBMIT */}
-        <input
-          type="submit"
-          value="Login"
-          className="btn btn-dark w-100 mt-3"
-        />
+          <button type="submit" className="btn btn-atelier-primary w-100 mt-3">
+            Sign In
+          </button>
 
-        <p className="create-account mt-3 text-center">
-          Don't have an account?{" "}
-          <Link to="/Signup">Create account</Link>
-        </p>
-      </form>
+          <p className="mt-4 text-center small text-muted-atelier mb-0">
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" className="fw-semibold text-plum">
+              Create account
+            </Link>
+          </p>
+        </form>
+      </div>
+
+      <Footer />
     </>
   );
 }
